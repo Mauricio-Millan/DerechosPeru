@@ -165,9 +165,6 @@ La aplicación queda en `http://localhost:4200`.
 | `EMBEDDING_PROVIDER` / `EMBEDDING_MODEL` / `EMBEDDING_DIM` | Configuración de embeddings. |
 | `CORS_ORIGINS` | Orígenes permitidos para el frontend. |
 
-> [!WARNING]
-> Nunca subas el archivo `.env` al repositorio: está excluido en `.gitignore`.
-
 ---
 
 ## Documentación adicional
