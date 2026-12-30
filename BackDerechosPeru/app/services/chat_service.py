@@ -1,4 +1,4 @@
-"""Chat constitucional: RAG primera llamada (con log) + historial en Groq llama-3.3-70b-versatile."""
+"""Chat constitucional: RAG primera llamada (con log) + historial en Groq openai/gpt-oss-120b."""
 from __future__ import annotations
 
 from sqlalchemy import select
@@ -69,7 +69,7 @@ async def chat(
     from groq import Groq
     client = Groq(api_key=settings.GROQ_API_KEY)
     completion = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         messages=messages,
         temperature=0.2,
         max_tokens=900,

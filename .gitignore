@@ -1,0 +1,11 @@
+# IDEs
+.idea/
+.vscode/
+
+# Entornos y secretos
+.env
+.venv/
+
+# Sistema
+.DS_Store
+Thumbs.db

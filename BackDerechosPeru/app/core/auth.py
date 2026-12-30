@@ -17,7 +17,7 @@ from functools import lru_cache
 
 from fastapi import Depends, Header, HTTPException, status
 from jose import JWTError, jwt
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
@@ -92,9 +92,25 @@ async def _load_user(token: str, db: AsyncSession) -> CurrentUser:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Token sin 'sub'")
     user_id = uuid.UUID(sub)
     # El rol vive en profile (no en el JWT) para que un cambio de rol surta efecto
-    # sin re-loguear. El trigger handle_new_user garantiza que la fila exista.
+    # sin re-loguear.
     role = await db.scalar(select(Profile.role).where(Profile.id == user_id))
+    if role is None:
+        await _register_user(user_id, payload, db)
     return CurrentUser(id=user_id, role=role or "ciudadano", email=payload.get("email"))
+
+
+async def _register_user(user_id: uuid.UUID, payload: dict, db: AsyncSession) -> None:
+    """Primer acceso: con la BD fuera de Supabase no hay trigger que cree estas filas."""
+    meta = payload.get("user_metadata") or {}
+    await db.execute(
+        text("insert into auth.users (id, email) values (:id, :email) on conflict (id) do nothing"),
+        {"id": user_id, "email": payload.get("email")},
+    )
+    await db.execute(
+        text("insert into profile (id, display_name) values (:id, :name) on conflict (id) do nothing"),
+        {"id": user_id, "name": meta.get("display_name")},
+    )
+    await db.commit()
 
 
 async def get_current_user(
